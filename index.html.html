@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1020">
+  <meta name="description" content="منصة اختبارات تفاعلية لمادة قضايا معاصرة — إعداد قيس الجازي وغيث زومط">
+  <title>بنك قضايا معاصرة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* إضافات مطلوبة للخصائص الجديدة في app.js */
+    .hidden { display: none !important; }
+    .landing-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:.8rem; }
+    .continue-btn { border:1px solid var(--brand); background:var(--surface); color:var(--text); }
+    .topic-head { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+    .ring-wrap { display:flex; align-items:center; justify-content:center; }
+    .ring { position:relative; width:66px; height:66px; display:grid; place-items:center; }
+    .ring svg { width:100%; height:100%; transform:rotate(-90deg); overflow:visible; }
+    .ring circle { fill:none; stroke-width:3.2; }
+    .ring circle.bg { stroke:var(--surface-2); }
+    .ring circle.fg { stroke:url(#ringGrad); stroke-linecap:round; transition:stroke-dashoffset .45s ease; }
+    .ring span { position:absolute; font-size:.78rem; font-weight:800; }
+    .topic-reset { align-self:flex-start; border:1px solid var(--border); background:var(--surface-2); color:var(--muted); border-radius:10px; padding:.25rem .55rem; cursor:pointer; }
+    .topic-reset:hover { color:var(--bad); border-color:var(--bad); }
+    .topic-card { position:relative; }
+    .topic-card .topic-reset { position:absolute; top:1rem; left:1rem; }
+    .topic-foot .pct { color:var(--brand-2); font-weight:800; }
+    .review-toolbar { display:flex; justify-content:center; margin:0 0 1.2rem; }
+    .review-toolbar select { font:inherit; color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:.65rem 1rem; min-width:min(100%,300px); }
+    .keyboard-hint { color:var(--muted); font-size:.8rem; margin-top:1rem; text-align:center; }
+    @media (max-width:700px) {
+      .topbar { flex-wrap:wrap; padding:.75rem 1rem; }
+      .nav { order:3; width:100%; justify-content:center; flex-wrap:wrap; }
+      .nav-btn { padding:.45rem .6rem; font-size:.82rem; }
+      main { padding:1.3rem .9rem 2rem; }
+      .qcard { padding:1.3rem 1rem; }
+      #qText { font-size:1.08rem; }
+      .finish-grid { grid-template-columns:repeat(2,1fr); }
+      .quiz-top { align-items:flex-start; }
+    }
+  </style>
+</head>
+<body class="on-landing">
+
+  <header class="topbar" id="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">📚</div>
+      <div class="brand-text">
+        <h1>بنك قضايا معاصرة</h1>
+        <p>إعداد: قيس الجازي وغيث زومط</p>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="التنقل الرئيسي">
+      <button class="nav-btn" type="button" data-go="topics">الموضوعات</button>
+      <button class="nav-btn" type="button" data-go="stats">الإحصائيات</button>
+      <button class="nav-btn" type="button" data-go="review">مراجعة الإجابات</button>
+    </nav>
+
+    <button class="icon-btn" id="themeBtn" type="button" title="تبديل الوضع" aria-label="تبديل الوضع">☀️</button>
+  </header>
+
+  <main>
+    <!-- الصفحة الرئيسية -->
+    <section id="screen-landing" class="screen active">
+      <div class="hero">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <span class="hero-badge">منصة تعليمية تفاعلية</span>
+        <h1 class="hero-title">بنك قضايا معاصرة</h1>
+        <p class="hero-sub">إعداد: قيس الجازي وغيث زومط</p>
+        <p class="hero-desc">
+          مرحبًا بك أيها الطالب 👋<br>
+          اختبر معلوماتك في موضوعات المادة سؤالًا بسؤال، وتابع تقدمك، وراجع إجاباتك خطوة بخطوة.
+        </p>
+        <div class="landing-actions">
+          <button class="btn primary big" id="startBtn" type="button">ابدأ الاختبار</button>
+          <button class="btn big continue-btn hidden" id="continueBtn" type="button">متابعة الاختبار</button>
+        </div>
+        <div class="hero-meta" id="heroMeta"></div>
+      </div>
+    </section>
+
+    <!-- الموضوعات -->
+    <section id="screen-topics" class="screen">
+      <div class="page-head">
+        <h2>موضوعات المادة</h2>
+        <p>اختر موضوعًا وابدأ الاختبار أو تابع من حيث وصلت</p>
+      </div>
+      <div id="topicsGrid" class="topics-grid"></div>
+    </section>
+
+    <!-- الاختبار -->
+    <section id="screen-quiz" class="screen">
+      <div class="quiz-top">
+        <button class="btn ghost" id="backToTopics" type="button">العودة إلى الموضوعات</button>
+        <div class="quiz-title">
+          <span id="quizTopic"></span>
+          <span id="quizCounter"></span>
+        </div>
+      </div>
+      <div class="bar big" aria-label="التقدم في الموضوع"><i id="quizBar"></i></div>
+
+      <div id="quizBody">
+        <div class="qcard">
+          <h2 id="qText"></h2>
+          <div id="qOptions" class="options" role="radiogroup" aria-label="خيارات الإجابة"></div>
+          <div id="qFeedback" class="feedback" aria-live="polite"></div>
+          <div class="qactions">
+            <button class="btn primary" id="confirmBtn" type="button" disabled>تأكيد الإجابة</button>
+            <button class="btn primary hidden" id="nextBtn" type="button">السؤال التالي ←</button>
+          </div>
+          <p class="keyboard-hint">اختصارات لوحة المفاتيح: 1–4 لاختيار الإجابة، Enter للتأكيد أو الانتقال، وEsc للعودة.</p>
+        </div>
+      </div>
+
+      <div id="quizFinish" class="finish hidden"></div>
+    </section>
+
+    <!-- الإحصائيات -->
+    <section id="screen-stats" class="screen">
+      <div class="page-head">
+        <h2>لوحة الإحصائيات</h2>
+        <p>تابع أداءك العام وتقدمك في كل موضوع</p>
+      </div>
+      <div id="statsOverall" class="stat-grid"></div>
+      <div class="panel">
+        <h3>التقدم حسب الموضوع</h3>
+        <div id="statsTopics"></div>
+      </div>
+      <div class="danger-zone">
+        <div>
+          <h3>إعادة ضبط التقدم</h3>
+          <p>سيتم حذف جميع إجاباتك وإحصائياتك والبدء من الصفر.</p>
+        </div>
+        <button class="btn danger" id="resetBtn" type="button">إعادة ضبط التقدم</button>
+      </div>
+    </section>
+
+    <!-- مراجعة الإجابات -->
+    <section id="screen-review" class="screen">
+      <div class="page-head">
+        <h2>مراجعة الإجابات</h2>
+        <p>راجع إجاباتك الخاطئة والصحيحة، ويمكنك إعادة حل الأسئلة الخاطئة</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="نوع الإجابات">
+        <button class="tab active" type="button" data-tab="wrong" role="tab">أخطائي</button>
+        <button class="tab" type="button" data-tab="correct" role="tab">إجاباتي الصحيحة</button>
+      </div>
+      <div class="review-toolbar">
+        <select id="reviewFilter" aria-label="تصفية حسب الموضوع">
+          <option value="all">كل الموضوعات</option>
+        </select>
+      </div>
+      <div id="reviewList"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    إعداد وتصميم: غيث زومط وقيس الجازي
+  </footer>
+
+  <!-- نافذة التأكيد -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <h3 id="modalTitle">تأكيد</h3>
+      <p id="modalText"></p>
+      <div class="modal-actions">
+        <button class="btn ghost" id="modalCancel" type="button">إلغاء</button>
+        <button class="btn danger" id="modalOk" type="button">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ترتيب التحميل مهم: بيانات الأسئلة أولاً، ثم منطق التطبيق -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
